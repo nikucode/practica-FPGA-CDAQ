@@ -1,0 +1,579 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage[spanish,es-nodecimaldot,es-noshorthands]{babel}
+\usepackage[margin=21mm,headheight=16pt,headsep=8mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{tikz,tcolorbox,booktabs,array,tabularx,longtable,multicol}
+\usepackage{fancyhdr,hyperref,microtype,enumitem,needspace,xcolor}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,decorations.pathreplacing}
+\tcbuselibrary{skins,breakable}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+\definecolor{ink}{HTML}{292634}
+\definecolor{muted}{HTML}{635E6E}
+\definecolor{lav}{HTML}{EAE3F3}
+\definecolor{lavline}{HTML}{B8A6CD}
+\definecolor{sky}{HTML}{DFEAF5}
+\definecolor{skyline}{HTML}{A7BED4}
+\definecolor{mint}{HTML}{DDEFE5}
+\definecolor{mintline}{HTML}{A4C5B2}
+\definecolor{butter}{HTML}{F8ECCE}
+\definecolor{butterline}{HTML}{D9C18B}
+\definecolor{coral}{HTML}{F3E0DC}
+\definecolor{coralline}{HTML}{D5AAA1}
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\linespread{1.18}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\setlist[itemize]{leftmargin=1.5em,itemsep=3pt,topsep=4pt}
+\setlist[enumerate]{leftmargin=1.7em,itemsep=4pt,topsep=5pt}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=blue!55!black,citecolor=ink,pdftitle={Práctica I: FPGA y CDAQ — Del bit al dato},pdfauthor={nikucode — Práctica I: FPGA y CDAQ},pdflang={es-CL}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily Práctica I: FPGA y CDAQ}
+\fancyhead[R]{\small\sffamily Del bit al dato}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{5pt plus 1pt minus 1pt}
+\setlength{\belowdisplayshortskip}{5pt plus 1pt minus 1pt}
+\newtcolorbox{idea}[1][]{enhanced,breakable,colback=sky,colframe=skyline!75!ink,boxrule=.55pt,arc=2.5mm,left=9pt,right=9pt,top=7pt,bottom=7pt,before skip=8pt,after skip=8pt,#1}
+\newtcolorbox{propuesta}[1][]{enhanced,breakable,colback=mint,colframe=mintline!80!ink,boxrule=.55pt,arc=2.5mm,left=9pt,right=9pt,top=7pt,bottom=7pt,before skip=8pt,after skip=8pt,#1}
+\newtcolorbox{profundiza}[1][]{enhanced,breakable,colback=lav,colframe=lavline!80!ink,boxrule=.55pt,arc=2.5mm,left=9pt,right=9pt,top=7pt,bottom=7pt,before skip=8pt,after skip=8pt,#1}
+\newtcolorbox{ejemplo}[1][]{enhanced,breakable,colback=butter,colframe=butterline!80!ink,boxrule=.55pt,arc=2.5mm,left=9pt,right=9pt,top=7pt,bottom=7pt,before skip=8pt,after skip=8pt,#1}
+\newtcolorbox{alerta}[1][]{enhanced,breakable,colback=coral,colframe=coralline!80!ink,boxrule=.55pt,arc=2.5mm,left=9pt,right=9pt,top=7pt,bottom=7pt,before skip=8pt,after skip=8pt,#1}
+\newcommand{\unidad}[1]{\Needspace{7\baselineskip}\section{#1}}
+\newcommand{\subunidad}[1]{\Needspace{4\baselineskip}\subsection*{#1}}
+\newcommand{\bit}[1]{{\ttfamily\fontseries{m}\selectfont #1}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{13mm}
+{\sffamily\small PORTAFOLIO TÉCNICO / APRENDIZAJE}\par
+\vspace{16mm}
+\begin{tcolorbox}[enhanced,colback=lav,colframe=lavline,arc=4mm,boxrule=.7pt,left=12pt,right=12pt,top=14pt,bottom=14pt]
+{\sffamily\Large\bfseries PRÁCTICA I: FPGA Y CDAQ}\par\vspace{8mm}
+{\Huge\bfseries Del bit al dato}\par\vspace{3mm}
+{\Large Fundamentos digitales para comprender FPGA y adquisición de datos}\par\vspace{7mm}
+¿Cómo se convierte una observación del mundo físico en información que un sistema digital puede guardar, procesar y transmitir?
+\end{tcolorbox}
+\vspace{13mm}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[draw=ink!45,fill=mint,rounded corners=3pt,minimum width=2.8cm,minimum height=1.15cm,align=center] (sensor) at (0,0) {Señal\\del sensor};
+\node[draw=ink!45,fill=sky,rounded corners=3pt,minimum width=2.8cm,minimum height=1.15cm,align=center] (adc) at (5.0,0) {Código\\binario};
+\node[draw=ink!45,fill=lav,rounded corners=3pt,minimum width=2.8cm,minimum height=1.15cm,align=center] (fpga) at (10.0,0) {Lógica\\digital};
+\draw[-{Stealth[length=2.5mm]},thick,ink!70] (sensor)--node[above=3mm,fill=white,inner sep=1.5pt,font=\small]{representar} (adc);
+\draw[-{Stealth[length=2.5mm]},thick,ink!70] (adc)--node[above=3mm,fill=white,inner sep=1.5pt,font=\small]{procesar} (fpga);
+\node[below=8mm of adc,text=muted,font=\small,align=center] {Esquema conceptual: no representa todavía\\la arquitectura concreta de CDAQ.};
+\end{tikzpicture}
+\end{center}
+\vfill
+\begin{tcolorbox}[colback=mint,colframe=mintline,arc=2mm,boxrule=.5pt]
+\textbf{Este cuaderno es personal.} Está pensado para estudiar antes y durante la práctica. No es documentación oficial de SAPHIR ni una especificación de su hardware.
+\end{tcolorbox}
+\vspace{5mm}
+\texttt{\detokenize{(^_^)/}}\quad Aprender antes que memorizar. Explorar por curiosidad.\par
+\small Edición personal 0.8 / diciembre de 2026
+\end{titlepage}
+\hypersetup{pageanchor=true}
+\pagenumbering{arabic}
+
+\section*{Sobre estos apuntes}
+Estos apuntes comienzan por la representación de información y avanzan hacia su relación con los sistemas digitales y la adquisición de datos. No presuponen experiencia previa con FPGA ni con sistemas binarios. Incluyen ejemplos desarrollados paso a paso, pequeñas comprobaciones y laboratorios interactivos. El recorrido puede consultarse en orden o por secciones, según las necesidades del estudio.
+
+\begin{idea}
+\textbf{Idea central}\par
+Una computadora no guarda el número ``veintidós'' escrito como lo escribiríamos en una hoja. Guarda un patrón de bits y utiliza reglas para interpretarlo. Las secciones siguientes presentan esas reglas antes de relacionarlas con el funcionamiento de una FPGA.
+\end{idea}
+\textbf{Temas que reúne este cuaderno}
+\begin{itemize}
+\item representación de información mediante bits;
+\item sistemas numéricos binario, decimal y hexadecimal;
+\item ancho de palabra y representación de enteros con y sin signo;
+\item unidades de información y tamaño de los datos;
+\item primera aproximación a la conversión analógico-digital, FPGA y adquisición de datos.
+\end{itemize}
+
+\subsection*{Ruta de lectura}
+\begin{enumerate}
+\item La información y los dos estados digitales.
+\item Cómo funciona la escritura posicional.
+\item Convertir entre decimal y binario.
+\item Representación hexadecimal.
+\item Bits, bytes y tamaño de palabra.
+\item Interpretar números con y sin signo.
+\item Relacionar los códigos con una adquisición de datos.
+\end{enumerate}
+\begin{idea}
+\textbf{Laboratorios interactivos}\par
+Las cinco actividades están enlazadas en las unidades correspondientes. Cada enlace abre el laboratorio asociado al tema.
+\end{idea}
+\makeatletter
+\renewcommand{\numberline}[1]{#1\hspace{0.55em}}
+\makeatother
+\clearpage
+\tableofcontents
+\clearpage
+
+\unidad{¿Qué significa representar información?}
+
+Un ejemplo inicial parte de un sensor de temperatura. El ambiente cambia, el sensor responde y un sistema recibe un valor. Ese valor puede guardarse como una secuencia de bits. Los bits no son la temperatura misma: son una representación que, interpretada con las reglas adecuadas, permite recuperar información sobre ella [1].
+
+\begin{center}
+\begin{tikzpicture}[node distance=8mm and 7mm]
+\node[draw=ink!40,fill=butter,rounded corners,minimum width=2.55cm,minimum height=1.15cm,align=center] (world) {Fenómeno\\físico};
+\node[draw=ink!40,fill=mint,rounded corners,minimum width=2.55cm,minimum height=1.15cm,align=center,right=of world] (sensor) {Sensor y\\señal};
+\node[draw=ink!40,fill=sky,rounded corners,minimum width=2.55cm,minimum height=1.15cm,align=center,right=of sensor] (code) {Código\\digital};
+\draw[-{Stealth},thick] (world)--(sensor);
+\draw[-{Stealth},thick] (sensor)--(code);
+\end{tikzpicture}
+\end{center}
+\textit{Esquema general.} En una adquisición real pueden existir etapas intermedias de acondicionamiento, muestreo, conversión y procesamiento. Las estudiaremos más adelante.
+
+\subunidad{¿Por qué usamos dos estados?}
+En los circuitos digitales resulta práctico distinguir dos estados lógicos, que representamos con los símbolos \bit{0} y \bit{1}. Es una convención: el sistema físico utiliza rangos de tensión u otras condiciones eléctricas para reconocer esos estados.
+
+No debemos imaginar que el cero siempre equivale exactamente a 0 V y el uno siempre equivale a 5 V. Los niveles eléctricos válidos dependen del dispositivo y de su familia lógica. Para este primer cuaderno nos basta comprender que el circuito distingue dos estados lógicos.
+
+\begin{idea}
+\textbf{Bit} viene de \textit{binary digit}, es decir, dígito binario. Un bit puede tomar uno de dos valores: \bit{0} o \bit{1}. Con un bit existen dos patrones posibles.
+\end{idea}
+
+\subunidad{De un bit a varios}
+Al agrupar bits, aumenta la cantidad de patrones que se pueden representar. Con dos bits tenemos \bit{00}, \bit{01}, \bit{10} y \bit{11}: cuatro posibilidades. Con tres bits hay ocho.
+
+\begin{center}
+\begin{tabular}{c c}
+\toprule
+Cantidad de bits & Patrones posibles\\
+\midrule
+1 & 2\\
+2 & 4\\
+3 & 8\\
+4 & 16\\
+\bottomrule
+\end{tabular}
+\end{center}
+La regla general es que con $n$ bits existen $2^n$ patrones. No todos representan necesariamente números: según el contexto, pueden representar estados, letras, colores, instrucciones o mediciones.
+
+\begin{propuesta}
+\textbf{Laboratorio 1: bits y patrones}\par
+Actividad para probar interruptores digitales, generar combinaciones y observar cómo cambia el valor representado.\par
+\href{https://nikucode.github.io/nikucode/labs/del-bit-al-dato/\#bits}{Abrir laboratorio interactivo: explorar bits y patrones.}
+\end{propuesta}
+
+\unidad{Los números también tienen una base}
+
+Estamos acostumbrados al sistema decimal. Tiene diez símbolos: 0, 1, 2, 3, 4, 5, 6, 7, 8 y 9. Pero, ¿por qué el número 347 representa tres centenas, cuatro decenas y siete unidades? Porque la posición de cada dígito importa [2].
+
+\begin{ejemplo}
+\textbf{Ejemplo resuelto: desarmemos 347}\par
+\[
+347 = 3\times100 + 4\times10 + 7\times1
+\]
+También podemos escribirlo usando potencias de diez:
+\[
+347 = 3\times10^2 + 4\times10^1 + 7\times10^0.
+\]
+La posición más a la derecha corresponde a las unidades ($10^0=1$). Cada posición hacia la izquierda vale diez veces más.
+\end{ejemplo}
+
+\subunidad{¿Qué cambia en binario?}
+En binario solo utilizamos dos símbolos: 0 y 1. Por eso es un sistema de base 2. La lógica posicional es la misma, pero ahora cada lugar corresponde a una potencia de dos.
+
+\begin{center}
+\begin{tabular}{c c c c c c}
+\toprule
+Posición & 4 & 3 & 2 & 1 & 0\\
+\midrule
+Valor & 16 & 8 & 4 & 2 & 1\\
+Potencia & $2^4$ & $2^3$ & $2^2$ & $2^1$ & $2^0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Fíjate en que la posición empieza en cero desde la derecha. Esa es una convención muy común al numerar bits.
+
+\begin{idea}
+\textbf{Dos nombres útiles}\par
+El bit menos significativo (LSB) es el de menor peso, situado a la derecha en la escritura habitual. El bit más significativo (MSB) es el de mayor peso, situado a la izquierda.
+\end{idea}
+
+\unidad{De binario a decimal}
+
+No hace falta memorizar una tabla extensa. Basta recordar que las posiciones, de derecha a izquierda, tienen pesos 1, 2, 4, 8, 16, 32 y así sucesivamente.
+
+\begin{ejemplo}
+\textbf{Ejemplo resuelto:} convertir \bit{10110} a decimal\par
+Primero escribimos los valores de posición:
+\[
+\begin{array}{c|ccccc}
+\text{Bit} & 1 & 0 & 1 & 1 & 0\\
+\hline
+\text{Valor} & 16 & 8 & 4 & 2 & 1
+\end{array}
+\]
+Ahora sumamos solamente los valores que están debajo de un 1:
+\[
+16+4+2=22
+\]
+Por lo tanto, $10110_2=22_{10}$. Los subíndices indican la base: 2 para binario y 10 para decimal.
+\end{ejemplo}
+
+\subunidad{Otro ejemplo, con todos los pasos}
+Convertimos \bit{110101}:
+\begin{enumerate}
+\item De derecha a izquierda, asignamos los pesos 1, 2, 4, 8, 16 y 32.
+\item Marcamos los lugares donde hay un 1: 32, 16, 4 y 1.
+\item Sumamos: $32+16+4+1=53$.
+\end{enumerate}
+Así, $110101_2=53_{10}$.
+
+\begin{propuesta}
+\textbf{Laboratorio 2: conversiones entre bases}\par
+Actividad para explorar las representaciones binaria, decimal y hexadecimal de un número, junto con el procedimiento de conversión.\par
+\href{https://nikucode.github.io/nikucode/labs/del-bit-al-dato/\#conversiones}{Abrir laboratorio interactivo: conversiones paso a paso.}
+\end{propuesta}
+
+\clearpage
+\unidad{De decimal a binario}
+
+El camino inverso consiste en expresar un número decimal mediante potencias de dos o utilizar un procedimiento repetible: dividir por dos y registrar los restos.
+
+\begin{ejemplo}
+\textbf{Ejemplo resuelto: convertir 13 a binario}\par
+Dividimos por 2 y anotamos el resto de cada división:
+\[
+\begin{array}{rcl}
+13\div2 &=& 6\quad\text{resto }1\\
+6\div2 &=& 3\quad\text{resto }0\\
+3\div2 &=& 1\quad\text{resto }1\\
+1\div2 &=& 0\quad\text{resto }1
+\end{array}
+\]
+Ahora leemos los restos desde abajo hacia arriba: \bit{1101}.
+Por lo tanto, $13_{10}=1101_2$.
+\end{ejemplo}
+
+\subunidad{¿Por qué se leen los restos al revés?}
+El primer resto corresponde al bit menos significativo, es decir, al lugar de valor 1. El último resto obtenido corresponde al lugar de mayor peso. Por eso debemos leerlos desde el último hasta el primero.
+
+\begin{propuesta}
+\textbf{Laboratorio 2: conversiones entre bases}\par
+Actividad complementaria para recorrer el camino inverso: conversión de decimal a binario mediante divisiones sucesivas por dos.\par
+\href{https://nikucode.github.io/nikucode/labs/del-bit-al-dato/\#conversiones}{Abrir laboratorio interactivo: conversiones paso a paso.}
+\end{propuesta}
+
+\unidad{Hexadecimal: una forma más compacta de escribir bits}
+
+Los números binarios pueden hacerse largos. Para leerlos con menos esfuerzo usamos mucho el sistema hexadecimal, de base 16. Sus símbolos son 0 a 9 y después A, B, C, D, E y F.
+
+\begin{center}
+\begin{tabular}{c|c c c c c c c c}
+\toprule
+Decimal & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7\\
+Hexadecimal & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7\\
+\midrule
+Decimal & 8 & 9 & 10 & 11 & 12 & 13 & 14 & 15\\
+Hexadecimal & 8 & 9 & A & B & C & D & E & F\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\Needspace{7\baselineskip}
+\subunidad{La conexión entre hexadecimal y binario}
+Cuatro bits pueden formar $2^4=16$ patrones. La misma cantidad que los símbolos disponibles en hexadecimal. Por eso cada dígito hexadecimal corresponde exactamente a un grupo de cuatro bits. A ese grupo de cuatro bits se le suele llamar \textit{nibble}.
+
+\begin{ejemplo}
+\textbf{Ejemplo resuelto: de binario a hexadecimal}\par
+Agrupamos el número desde la derecha, de cuatro bits en cuatro. Si falta espacio en el grupo de la izquierda, añadimos ceros delante; eso no cambia el valor.
+\[
+10101101_2 = 1010\quad1101
+\]
+El grupo \bit{1010} equivale a A y \bit{1101} equivale a D. Entonces:
+\[
+10101101_2 = AD_{16} = 173_{10}.
+\]
+\end{ejemplo}
+
+\begin{ejemplo}
+\textbf{Ejemplo resuelto: de hexadecimal a decimal}\par
+Tomemos $3C_{16}$. La letra C vale 12:
+\[
+3\times16 + 12\times1 = 48+12=60.
+\]
+Por eso $3C_{16}=60_{10}$. En programación es común escribir el mismo valor como \bit{0x3C}; el prefijo \bit{0x} indica que el número está expresado en hexadecimal.
+\end{ejemplo}
+
+\unidad{Por qué importa el ancho en bits}
+
+Un patrón de cuatro bits puede escribirse con menos ceros, pero en un circuito o en un formato de datos a menudo importa el ancho exacto. Por ejemplo, el valor cinco puede aparecer como \bit{101}, como \bit{0101} o como \bit{00000101}. Si se interpreta como número sin signo, todas esas escrituras tienen el mismo valor. Pero no ocupan el mismo número de bits.
+
+\begin{idea}
+\textbf{Ancho o cantidad de bits}\par
+Si una representación utiliza $n$ bits, existen $2^n$ patrones posibles. Si se interpreta como un entero sin signo, el rango va desde cero hasta $2^n-1$.
+\end{idea}
+
+\begin{center}
+\begin{tabular}{c c c}
+\toprule
+Ancho & Patrones posibles & Rango sin signo\\
+\midrule
+2 bits & 4 & 0 a 3\\
+4 bits & 16 & 0 a 15\\
+8 bits & 256 & 0 a 255\\
+12 bits & 4096 & 0 a 4095\\
+16 bits & 65\,536 & 0 a 65\,535\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\Needspace{7\baselineskip}
+\subunidad{¿Por qué no borramos los ceros de la izquierda?}
+En matemáticas, escribir 5 o 00000101 no cambia el valor. Pero en un mensaje digital, el ancho puede formar parte del formato: un registro puede estar definido como 8, 12, 16 o 32 bits. Los ceros a la izquierda ayudan a mostrar ese ancho de forma explícita.
+
+\begin{propuesta}
+\textbf{Laboratorio 3: ancho de palabra y signo}\par
+Actividad para comparar la interpretación de un mismo patrón con distintos anchos y como entero con signo y sin signo.\par
+\href{https://nikucode.github.io/nikucode/labs/del-bit-al-dato/\#ancho-signo}{Abrir laboratorio interactivo: ancho de palabra y complemento a dos.}
+\end{propuesta}
+
+\unidad{El mismo patrón puede significar cosas distintas}
+
+Observa el patrón de ocho bits \bit{11111011}. Si lo interpretamos como número sin signo, cada posición tiene peso positivo y obtenemos 251. Pero si el formato indica que es un entero con signo en complemento a dos, el mismo patrón representa $-5$.
+
+\begin{alerta}
+Un patrón de bits, por sí solo, no nos dice qué número representa. También necesitamos saber su ancho y cómo está codificado. Esta distinción es fundamental al leer datos de un dispositivo.
+\end{alerta}
+
+\subunidad{Una primera aproximación al complemento a dos}
+En complemento a dos, un número con $n$ bits puede representar valores desde $-2^{n-1}$ hasta $2^{n-1}-1$. Por ejemplo, con ocho bits el rango es de $-128$ a $127$ [7].
+
+\begin{ejemplo}
+\textbf{Ejemplo resuelto: representar $-5$ con ocho bits}\par
+\begin{enumerate}
+\item Escribimos $+5$ en ocho bits: \bit{00000101}.
+\item Invertimos cada bit: \bit{11111010}.
+\item Sumamos uno: \bit{11111011}.
+\end{enumerate}
+El resultado es la representación de $-5$ en complemento a dos de ocho bits. Para comprobarlo, invertimos \bit{11111011}, obtenemos \bit{00000100}, sumamos uno y obtenemos cinco. Por tanto, el valor original era negativo cinco.
+
+También puede comprobarse desde la interpretación numérica. El patrón \bit{11111011} vale 251 como entero sin signo. En complemento a dos, el bit más significativo tiene peso negativo: en ocho bits, su peso es $-2^7$. Por eso, cuando vale 1, podemos restar $2^8$ al valor sin signo:
+\[
+251-2^8=251-256=-5.
+\]
+Si el bit más significativo es cero, el valor con signo coincide con el valor sin signo.
+\end{ejemplo}
+
+No es necesario dominar todavía las operaciones aritméticas del hardware. La idea central es que el formato (con o sin signo) cambia la interpretación de un mismo patrón.
+
+\unidad{Bits y bytes: cuánto dato estamos guardando}
+
+Un bit es una unidad de información. En la práctica, los bits suelen agruparse. Un byte contiene ocho bits [8]; dos grupos de cuatro bits pueden escribirse con dos dígitos hexadecimales.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \i in {0,1,2,3}{
+  \draw[rounded corners=1pt,fill=sky,draw=ink!45] (\i*0.72,0) rectangle +(0.62,0.72);
+}
+\foreach \i in {4,5,6,7}{
+  \draw[rounded corners=1pt,fill=lav,draw=ink!45] (\i*0.72,0) rectangle +(0.62,0.72);
+}
+\foreach \i/\v in {0/1,1/0,2/1,3/1,4/0,5/0,6/1,7/0}{
+  \node at (\i*0.72+0.31,0.36) {\small\v};
+}
+\draw[decorate,decoration={brace,amplitude=4pt,mirror}] (0,-.12)--(2.78,-.12) node[midway,below=5pt,font=\small]{4 bits};
+\draw[decorate,decoration={brace,amplitude=4pt,mirror}] (2.88,-.12)--(5.66,-.12) node[midway,below=5pt,font=\small]{4 bits};
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+\item 1 bit = un dígito binario.
+\item 1 nibble = 4 bits.
+\item 1 byte = 8 bits.
+\end{itemize}
+
+\subunidad{kB no siempre significa lo mismo que KiB}
+En el Sistema Internacional, los prefijos kilo, mega y giga corresponden a potencias de diez: 1 kB = 1000 bytes. Para múltiplos binarios se utilizan prefijos diferentes: 1 KiB = 1024 bytes. NIST explica esta distinción y recomienda no confundir ambas convenciones [3].
+
+\begin{center}
+\begin{tabular}{c c}
+\toprule
+Unidad & Cantidad de bytes\\
+\midrule
+1 kB & 1\,000\\
+1 KiB & 1\,024\\
+1 MB & 1\,000\,000\\
+1 MiB & 1\,048\,576\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{propuesta}
+\textbf{Laboratorio 4: unidades de información}\par
+Actividad para convertir entre bits, bytes, kB y KiB, y comparar las convenciones decimales y binarias.\par
+\href{https://nikucode.github.io/nikucode/labs/del-bit-al-dato/\#almacenamiento}{Abrir laboratorio interactivo: unidades de información.}
+\end{propuesta}
+
+\unidad{Del patrón de bits a un dato de adquisición}
+
+En un ejemplo de adquisición, un sensor responde a una magnitud física y produce una señal. Si la señal es analógica y el sistema incorpora un convertidor analógico-digital (ADC), este toma muestras de ella y asigna a cada una un código digital. El código se expresa mediante bits y puede almacenarse o enviarse a otra parte del sistema [4].
+
+\begin{center}
+\begin{tikzpicture}[node distance=7mm and 5mm]
+\node[draw=ink!40,fill=butter,rounded corners,minimum width=2.35cm,minimum height=1.05cm,align=center] (physical) {Magnitud\\física};
+\node[draw=ink!40,fill=mint,rounded corners,minimum width=2.35cm,minimum height=1.05cm,align=center,right=of physical] (sensor) {Sensor y\\señal};
+\node[draw=ink!40,fill=sky,rounded corners,minimum width=2.35cm,minimum height=1.05cm,align=center,right=of sensor] (adc) {ADC\\(si existe)};
+\node[draw=ink!40,fill=lav,rounded corners,minimum width=2.35cm,minimum height=1.05cm,align=center,right=of adc] (digital) {Código\\digital};
+\draw[-{Stealth},thick] (physical)--(sensor);
+\draw[-{Stealth},thick] (sensor)--(adc);
+\draw[-{Stealth},thick] (adc)--(digital);
+\end{tikzpicture}
+\end{center}
+
+La conversión analógico-digital incluye dos operaciones relacionadas, pero distintas:
+\begin{enumerate}
+\item \textbf{Muestreo:} se toma el valor de la señal en instantes determinados. El resultado es una secuencia de valores asociados a tiempos discretos.
+\item \textbf{Cuantización:} cada valor muestreado se asigna a uno de los niveles discretos disponibles. El nivel elegido se representa luego mediante un código digital.
+\end{enumerate}
+Con $n$ bits se pueden representar hasta $2^n$ códigos distintos. El rango de entrada, la referencia, la resolución y la forma de asignar códigos dependen del ADC concreto [4].
+
+\begin{ejemplo}
+\textbf{Ejemplo ilustrativo: leer una muestra de 12 bits}\par
+Supongamos que un archivo de adquisición contiene el código hexadecimal \bit{0x0A3}. Primero convertimos cada dígito hexadecimal a cuatro bits:
+\[
+\texttt{0x0A3}=\texttt{0000\ 1010\ 0011}_2.
+\]
+En decimal:
+\[
+0\times256+10\times16+3=163.
+\]
+Así que el código representa el entero sin signo 163, si el formato acordado es de 12 bits sin signo.
+\end{ejemplo}
+
+\begin{alerta}
+\textbf{¿Eso significa 163 milivolts? No necesariamente.}\par
+El código 163 es un número. Para convertirlo en una tensión física necesitamos conocer, entre otros datos, el rango de entrada, la referencia, la codificación del ADC, su calibración y las convenciones del fabricante. En una adquisición real también hay que conocer cómo se empaquetan y ordenan los datos.
+\end{alerta}
+
+\unidad{¿Dónde aparece la FPGA?}
+Una FPGA es un circuito integrado cuya lógica interna puede configurarse para implementar funciones digitales. Sus recursos concretos dependen de la familia y del dispositivo. En muchas arquitecturas encontramos tablas de consulta (LUT), elementos de almacenamiento como flip-flops y redes programables de interconexión [5].
+
+Una analogía inicial es pensar en bloques digitales que pueden conectarse de distintas maneras. La configuración define qué circuitos se forman y cómo se comunican entre sí. En una FPGA, esta organización puede permitir que varias partes del diseño trabajen en paralelo, siempre que el diseño y sus tiempos lo permitan. La arquitectura concreta depende del dispositivo.
+
+\Needspace{9\baselineskip}
+\begin{idea}
+\textbf{Conexión con mi práctica}\par
+Mi Práctica I se desarrolla en el proyecto de desarrollo e integración de un sistema de adquisición de datos basado en FPGA para una plataforma CDAQ distribuida. Este cuaderno reúne fundamentos generales. Todavía debo confirmar con mi supervisor y con la documentación autorizada el modelo de FPGA, el digitalizador, las interfaces y la arquitectura concreta que utilizaré.
+\end{idea}
+
+\subunidad{Una notación que puede aparecer en Verilog}
+En Verilog y SystemVerilog es habitual indicar el ancho y la base de un número. Por ejemplo, \bit{12'h0A3} es un literal de 12 bits escrito en hexadecimal: el 12 indica el ancho, \bit{h} indica la base hexadecimal y \bit{0A3} es el valor. Esta notación describe el tamaño y la base del literal; el uso como señal con o sin signo también depende de cómo se declare o interprete en el código [6].
+
+Esto es una primera familiarización, no una clase de Verilog. Una unidad posterior presenta la declaración de señales y la comprobación de sus anchos, dos aspectos importantes para detectar truncamientos o extensiones inesperadas.
+
+\begin{profundiza}
+\textbf{Para profundizar}\par
+Una FPGA no es simplemente una CPU que ejecuta instrucciones más rápido. En una FPGA se configura una estructura de lógica y conexiones para implementar circuitos que pueden operar en paralelo. La manera precisa de utilizar LUT, registros, memorias y recursos de entrada/salida depende del dispositivo y de las herramientas de desarrollo [5].
+\end{profundiza}
+
+\unidad{Lectura de un código de adquisición}
+Ejemplo hipotético: un archivo de muestras de un digitalizador contiene el código \bit{0x03F}. Antes de interpretarlo como una magnitud física, se identifica su representación y se consulta el formato del registro.
+
+\begin{propuesta}
+\textbf{Laboratorio 5: lectura de un código de adquisición}\par
+Actividad para convertir un código hexadecimal a binario y decimal, identificar su ancho y revisar los metadatos necesarios para interpretarlo como una medición física.\par
+\href{https://nikucode.github.io/nikucode/labs/del-bit-al-dato/\#codigo-adquisicion}{Abrir laboratorio interactivo: leer un código de adquisición.}
+\end{propuesta}
+
+\subunidad{Comprueba tus resultados}
+\begin{enumerate}
+\item $0x03F=0000\ 0011\ 1111_2$.
+\item En decimal, $3\times16+15=63$.
+\item El campo tiene 12 bits; se han mostrado tres dígitos hexadecimales, equivalentes a 12 bits.
+\item Para obtener una tensión se requiere conocer la escala del ADC, referencia, codificación y calibración, además de las convenciones aplicables al dispositivo.
+\end{enumerate}
+
+Este ejercicio no reproduce el formato real de CDAQ. Es una práctica independiente para aprender a leer códigos digitales.
+
+\unidad{Repaso: comprobación de conceptos}
+Esta sección reúne preguntas para revisar los conceptos principales. El solucionario aparece a continuación y permite contrastar cada procedimiento con su desarrollo.
+
+\begin{enumerate}
+\item ¿Cuántos patrones distintos pueden formarse con 3 bits?
+\item Convierte $10101_2$ a decimal.
+\item Convierte $19_{10}$ a binario mediante divisiones sucesivas.
+\item Convierte $1100\ 0111_2$ a hexadecimal.
+\item ¿Cuál es el rango de un entero sin signo de 8 bits?
+\item ¿Qué valor representa \bit{11111100} como entero de 8 bits en complemento a dos?
+\item ¿Cuántos bytes hay en 3 KiB?
+\item Un archivo entrega el patrón \bit{00000101}. ¿Podemos saber solo con esos bits si representa una temperatura, una tensión o el número cinco? Explica.
+\item ¿En qué se diferencian el muestreo y la cuantización en una conversión analógico-digital?
+\end{enumerate}
+
+\unidad{Solucionario y cómo comprobar}
+\begin{enumerate}
+\item $2^3=8$ patrones.
+\item $16+4+1=21$.
+\item $19\div2=9$ resto 1; $9\div2=4$ resto 1; $4\div2=2$ resto 0; $2\div2=1$ resto 0; $1\div2=0$ resto 1. Leyendo los restos desde abajo: \bit{10011}.
+\item Agrupamos en nibbles: \bit{1100} es C y \bit{0111} es 7. Resultado: $C7_{16}$.
+\item De 0 a $2^8-1=255$.
+\item Invertimos: \bit{00000011}; sumamos uno: \bit{00000100}=4. Por tanto, el valor es $-4$.
+\item $3\times1024=3072$ bytes.
+\item No. El patrón necesita un formato y contexto: tipo de dato, unidad, escala, calibración y definición del campo. Como entero sin signo de 8 bits vale 5, pero podría codificar otra cosa según el sistema.
+\item El muestreo determina los instantes en que se observa la señal; la cuantización asigna cada valor muestreado a uno de los niveles o códigos disponibles.
+\end{enumerate}
+
+\begin{idea}
+\textbf{Uso del solucionario}\par
+Las respuestas permiten identificar qué procedimiento conviene repasar. La finalidad es reconocer qué parte necesita más práctica; no se trata de obtener una calificación. Los ejemplos desarrollados pueden utilizarse como referencia y repetirse con otros números.
+\end{idea}
+
+\clearpage
+\unidad{Glosario breve}
+\begin{description}[leftmargin=2.6cm,labelwidth=2.3cm,labelsep=.25cm,font=\bfseries]
+\item[ADC] Convertidor analógico-digital. Toma muestras de una señal analógica y las representa mediante códigos digitales.
+\item[Base] Cantidad de símbolos distintos de un sistema de numeración posicional.
+\item[Bit] Dígito binario: 0 o 1.
+\item[Byte] Grupo de ocho bits.
+\item[Complemento a dos] Convención habitual para representar enteros con signo en sistemas digitales.
+\item[FPGA] Circuito integrado de lógica programable.
+\item[Hexadecimal] Sistema de numeración de base 16.
+\item[LSB / MSB] Bit menos significativo / bit más significativo.
+\item[Patrón de bits] Secuencia de ceros y unos cuya interpretación depende de un formato.
+\item[DAQ] Sistema de adquisición de datos.
+\item[Ancho] Cantidad de bits utilizada para representar un valor o campo.
+\end{description}
+
+\clearpage
+\unidad{Fuentes y lecturas de apoyo}
+Estas fuentes respaldan las definiciones y ejemplos del cuaderno. No es necesario leerlas completas para utilizar los apuntes; quedan disponibles para contrastar conceptos y profundizar cuando sea necesario.
+\begingroup\small\setlist[enumerate]{itemsep=2pt,topsep=3pt,parsep=0pt}
+\begin{enumerate}
+\item OpenStax, \textit{Introduction to Computer Science}, sección 5.3, ``Machine-Level Information Representation''. Introduce la interpretación de patrones binarios y la diferencia entre representaciones.\\
+\href{https://openstax.org/books/introduction-computer-science/pages/5-3-machine-level-information-representation}{openstax.org — sección 5.3}.
+\item Sedgewick y Wayne, Princeton University, \textit{Representing Information}. Sistemas de numeración posicional, binario, hexadecimal y representación de datos.\\
+\href{https://introcs.cs.princeton.edu/java/61data/}{introcs.cs.princeton.edu — Representing Information}.
+\item NIST, \textit{The binary prefixes}. Diferencia entre múltiplos decimales (kB, MB) y binarios (KiB, MiB).\\
+\href{https://physics.nist.gov/cuu/Units/binary.html}{physics.nist.gov — Binary prefixes}.
+\item Analog Devices, University Program, \textit{Chapter 20: Analog to Digital Conversion}. Introducción a muestreo, cuantización y códigos de salida del ADC.\\
+\href{https://wiki.analog.com/university/courses/electronics/text/chapter-20}{wiki.analog.com — Analog to Digital Conversion}.
+\item National Instruments, \textit{Introduction to FPGA Hardware Concepts}. Presenta LUT, flip-flops, registros y recursos de FPGA. La organización específica cambia entre familias.\\
+\href{https://www.ni.com/docs/en-US/bundle/labview-fpga-module/page/introduction-to-fpga-hardware-concepts-fpga-module.html}{ni.com — FPGA Hardware Concepts}.
+\item University of California, Berkeley, EECS 151/251A, \textit{SystemVerilog Primer}, sección sobre literales. Presenta la sintaxis de ancho, apóstrofo, base y valor.\\
+\href{https://eecs151.org/fpga/lab1/docs/pg-4-systemverilog/}{eecs151.org — SystemVerilog Primer}.
+\item Harvard University, CS61, \textit{Data Representation}. Explicación de enteros con y sin signo y complemento a dos.\\
+\href{https://cs61.seas.harvard.edu/site/2026/Datarep/}{cs61.seas.harvard.edu — Data Representation}.
+\item NIST, CSRC Glossary, entrada \textit{Byte}. Define byte como una secuencia de ocho bits.\\
+\href{https://csrc.nist.gov/glossary/term/Byte}{csrc.nist.gov — Byte}.
+\end{enumerate}
+\endgroup
+
+\par\smallskip\textit{Aprender antes que memorizar. Explorar por curiosidad.}
+\end{document}
