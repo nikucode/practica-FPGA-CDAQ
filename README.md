@@ -24,7 +24,7 @@ El punto de partida es mi **Práctica I**, asociada al proyecto *Development and
 
 - [Leer o descargar el cuaderno en PDF](cuadernos/01-del-bit-al-dato/Del_bit_al_dato_Practica_I.pdf)
 - [Consultar la fuente LaTeX](cuadernos/01-del-bit-al-dato/Del_bit_al_dato_Practica_I.tex)
-- [Abrir los cinco laboratorios interactivos](https://nikucode.github.io/nikucode/labs/del-bit-al-dato/)
+- [Abrir los cinco laboratorios interactivos](laboratorios/del-bit-al-dato/)
 
 El cuaderno introduce representación digital, sistemas binario/decimal/hexadecimal, ancho de palabra, enteros con y sin signo, unidades de información, conversión analógico-digital y una primera aproximación a FPGA. La arquitectura concreta de CDAQ queda deliberadamente fuera de sus afirmaciones: deberá documentarse a partir de información autorizada del proyecto.
 
@@ -38,8 +38,8 @@ El cuaderno introduce representación digital, sistemas binario/decimal/hexadeci
 ## Estado
 
 - [x] Primer cuaderno personal preparado.
-- [x] Cinco laboratorios interactivos disponibles en el sitio anterior de GitHub Pages.
-- [ ] Centralizar el código de los laboratorios en este repositorio.
+- [x] Incorporar el código fuente de los cinco laboratorios interactivos en este repositorio.
+- [ ] Publicar este repositorio mediante GitHub Pages y comprobar los enlaces.
 - [ ] Añadir nuevos cuadernos según las necesidades de aprendizaje.
 - [ ] Incorporar proyectos y resultados solo después de revisar su autorización de publicación.
 
