@@ -27,16 +27,6 @@ El cuaderno está disponible en dos formatos:
 - [Leer o descargar el cuaderno (PDF)](cuaderno/Del_bit_al_dato_Practica_I_v0.8.pdf).
 - [Consultar la fuente LaTeX](cuaderno/Del_bit_al_dato_Practica_I_v0.8.tex).
 
-## Próximos pasos
-
-- [x] Incorporar los cinco laboratorios interactivos.
-- [x] Preparar una página de entrada para el repositorio.
-- [x] Configurar un flujo de publicación mediante GitHub Actions.
-- [ ] Comprobar la publicación en GitHub Pages.
-- [x] Incorporar el cuaderno final en PDF y LaTeX.
-- [ ] Añadir bitácora, referencias y documentación de proyectos.
-- [ ] Incorporar proyectos y resultados solo después de revisar su autorización de publicación.
-
 ## Licencia y uso
 
 Este repositorio no incluye por ahora una licencia abierta. Salvo que se indique expresamente lo contrario, el contenido mantiene los derechos de autor de su creador. Las referencias externas conservan sus respectivas licencias y condiciones.
